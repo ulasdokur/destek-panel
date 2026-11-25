@@ -963,3 +963,29 @@ body.gs-kilit{overflow:hidden}
 .ai-aks{margin-top:auto;display:grid;gap:10px}.ai-kotu{display:grid;gap:8px}.ai-kotu .cipler{margin:0}.ai-kotu .cip{height:32px;font-size:13px}
 .ai-kotu textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13px;border-radius:10px;padding:8px}.ai-kotu .birincil{justify-self:start}.ai-soru{font-size:12px}
 @media (max-width:767px){.ai-izgara{grid-template-columns:1fr}.ai-k .medya{grid-template-columns:1fr 1fr}.ai-k .m-kutu{height:150px}}
+/* 25 Kas (Ulaş): Tebeşir ekranı telefonda taşıyordu — sabit genişlikler daraltıldı, grid/flex çocukları küçülebilir, tablolar kendi içinde kayar */
+@media (max-width:767px){
+  #icerik{overflow-x:clip;max-width:100%}
+  #icerik .kart,.hv-blok,.gs-grup,.gs-kpi,.gs-hero>*,.gs-izgara3>*,.gs-ust-sira>*,.gs-yan>*,.gs-izgara>*,.ts-ozet>*{min-width:0;max-width:100%}
+  .hv-kart,.gs-hero,.gs-izgara3,.gs-ust-sira,.gs-yan,.ts-ozet,.gs-gruplar,.gs-izgara{grid-template-columns:minmax(0,1fr)!important}
+  .gs-hero>*,.gs-izgara3>*,.hv-bekleyen{grid-column:auto!important}
+  .gs-kartlar{grid-template-columns:minmax(0,1fr)!important}
+  .gs-kpiler{grid-template-columns:repeat(2,minmax(0,1fr))!important}.gs-kpi-genis{min-width:0;grid-column:1/-1}
+  .gs-kpi-s{font-size:22px}.gs-h-tl{font-size:28px}.gs-h-buyuk span{font-size:30px}
+  .gs-arac{flex-direction:column;align-items:stretch;gap:6px}
+  .gs-sekme{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}.gs-sekme::-webkit-scrollbar{display:none}.gs-sekme .cip{flex:none}
+  .gs-arac .gs-aralik{margin:0 0 6px}.gs-tarihler{margin-left:0;flex-wrap:wrap}.gs-tarihler input{min-width:0;flex:1}
+  .gs-serit{flex-wrap:wrap}.gs-cip{white-space:normal;height:auto;min-height:28px}.gs-senk{margin-left:0;width:100%}
+  .gs-kapsama,.gs-kaps-sat{gap:8px 14px}
+  .gs-h2-ic{grid-template-columns:96px minmax(0,1fr);gap:12px}.gs-halka{width:96px;height:96px}.gs-halka-o{width:96px}
+  .hv-k-s{grid-template-columns:64px minmax(0,1fr) 54px;gap:8px}
+  .hv-baslik>span:first-child{white-space:normal}
+  .gs-tablo,.gs-liste-t,.hv-tablo{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .gs-tablo td:first-child,.gs-yan .gs-tablo td:first-child{max-width:150px}
+  .gs-sat{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px 32px;gap:6px}
+  .gs-huni-s{grid-template-columns:96px minmax(0,1fr) 38px 32px;gap:6px}
+  .gs-kutu-sira{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gs-minis{grid-template-columns:minmax(0,1fr)}
+  .gs-analiz .gs-izgara{padding:8px}
+  #icerik svg{max-width:100%}
+}
