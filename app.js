@@ -265,7 +265,7 @@ async function rozetler() {
   $("#r-sikayet-grup").textContent = top(["#r-bekleyen", "#r-kontrol"]); $("#r-ogretmen-grup").textContent = top(["#r-uyari", "#r-kesinti", "#r-odeme"]);
   const rc = document.getElementById("r-cs"); if (rc) { const cs_ = await sb.from("d_cs_soru").select("id", { count: "exact", head: true }).eq("durum", "bekliyor"); rc.textContent = cs_.count || ""; }
   const rkb = document.getElementById("r-karar");
-  if (rkb && ben?.rol === "yonetici") { const kb = await sb.from("d_karar_bekleyen").select("id", { count: "exact", head: true }).eq("durum", "bekliyor"); rkb.textContent = kb.error ? "" : (kb.count || ""); }
+  if (rkb && ben?.rol === "yonetici") { const kb = await sb.from("d_karar_bekleyen").select("id", { count: "exact", head: true }).eq("durum", "bekliyor"); const cs2 = await sb.from("d_cs_soru").select("id", { count: "exact", head: true }).eq("durum", "bekliyor"); rkb.textContent = ((kb.error ? 0 : kb.count || 0) + (cs2.count || 0)) || ""; }
   const is = top(["#r-bekleyen", "#r-kontrol", "#r-uyari", "#r-basvuru", "#r-cs", "#r-karar"]);
   document.querySelectorAll(".zil .nokta").forEach(n => n.hidden = !is);
 }
@@ -450,8 +450,7 @@ async function bugun() {
   const nPas = tas.filter(t => t.kademe === "PASIF").length, nTas = tas.length - nPas;
   const D = Object.fromEntries(dur.map(x => [x.k, x])), S = D.saglik?.v || {};
   const is = [
-    ["karar", "Benden bekleyen kararlar", KB.length, kbAcil ? "hata" : "uyari", kbAcil ? `${kbAcil} tanesi acil` : ""],
-    ["cs", "Grispi: cevap bekleyen müşteri soruları", csS.count || 0, "uyari"],
+    ...(yon ? [["karar", "Benden bekleyen kararlar", KB.length + (csS.count || 0), kbAcil ? "hata" : "uyari", [kbAcil ? `${kbAcil} tanesi acil` : "", csS.count ? `${csS.count} Grispi sorusu` : ""].filter(Boolean).join(" · ")]] : [["cs", "Grispi: cevap bekleyen müşteri soruları", csS.count || 0, "uyari"]]),
     ["bekleyen", "Kararını bekleyen şikayetler", acikB.length, "uyari", eskiB ? `${eskiB} tanesi 1 günden eski` : ""],
     ["uyari", "Hesap kapatma önerileri", nPas, "hata"],
     ["uyari", "Onay bekleyen bildirimler", nTas, "uyari"],
@@ -488,10 +487,13 @@ function kbSonYazi(t) {
 async function kbSayfa(alt) {
   if (ben?.rol !== "yonetici") { $("#icerik").innerHTML = baslik("Benden bekleyenler") + '<div class="bos">Bu sayfayı yalnız yöneticiler görebilir.</div>'; return; }
   if (alt === "bekliyor" || alt === "verildi") kbGorunum = alt;
-  const [K, N] = await Promise.all([
+  const [K, N, CS] = await Promise.all([
     q(sb.from("d_karar_bekleyen").select("*").order("olusturma", { ascending: false }).limit(200)),
     sb.from("d_sistem_nabiz").select("*").order("bilesen"),
+    q(sb.from("d_cs_soru").select("*").eq("durum", "bekliyor").order("olusturma")),
   ]);
+  // 1 Ara: Grispi destek soruları da burada (kaynak Grispi, öncelik "bugün" gibi); kayıt yolu cs sayfasınınki (d_cs_cevapla)
+  CS.forEach(s => K.push({ ...s, cs: true, kaynak: "grispi", oncelik: "bugun", durum: "bekliyor" }));
   const ONS = { acil: 0, bugun: 1, normal: 2 };
   const bek = K.filter(k => k.durum === "bekliyor").sort((a, b) => (ONS[a.oncelik] - ONS[b.oncelik]) || ((a.son_tarih ? +new Date(a.son_tarih) : 9e15) - (b.son_tarih ? +new Date(b.son_tarih) : 9e15)) || (new Date(a.olusturma) - new Date(b.olusturma)));
   const ver = K.filter(k => k.durum !== "bekliyor");
@@ -503,6 +505,13 @@ async function kbSayfa(alt) {
     const s = dustu || n.durum === "hata" ? "kotu" : n.durum === "uyari" ? "eski" : "";
     return `<span class="s-cip ${s}" title="${e(n.mesaj || "")}"><i></i>${e(KB_NABIZ[n.bilesen] || n.bilesen)} · ${dustu ? "düştü (" + once(dk) + ")" : n.durum === "ok" ? once(dk) + " önce" : e(n.mesaj || n.durum)}</span>`; }).join("");
   const kart = k => {
+    if (k.cs) return `<section class="kart kb-kart kb-cs" data-cs="${k.id}"><div class="kb-ust"><span class="etiket">Grispi</span><span class="etiket uyari">Müşteri sorusu</span><span class="soluk kb-zaman">${tarih(k.olusturma)}</span></div>
+      <b class="kb-baslik">${e(k.musteri || "Müşteri")}</b><span class="kb-kim">${e(k.ticket)}</span>
+      <p class="kb-ozet"><b>Soru:</b> ${e(k.soru)}</p>
+      ${k.bilinmeyen ? `<p class="kb-ozet"><b>Neyi bilmiyor:</b> ${e(k.bilinmeyen)}</p>` : ""}
+      ${k.oneri ? `<p class="kb-oneri"><b>Önerim:</b> ${e(k.oneri)}</p>` : ""}
+      <textarea class="kb-not cs-cevap" rows="3" placeholder="Müşteriye ne söyleyelim? Bilgiyi yazman yeter."></textarea>
+      <div class="kart-alt"><button class="birincil cs-kaydet">Kaydet</button><span class="soluk">10 dk içinde müşteriye iletilir</span></div></section>`;
     const [oa, or] = KB_ONC[k.oncelik] || [k.oncelik, ""], sec = Array.isArray(k.secenekler) ? k.secenekler : [];
     const son = k.son_tarih ? kbSonYazi(k.son_tarih) : null, etk = kod => kod === "serbest" ? "Serbest yanıt (Telegram)" : (sec.find(x => x.kod === kod) || {}).etiket || kod;
     const ust = `<div class="kb-ust"><span class="etiket">${e(KB_KAYNAK[k.kaynak] || k.kaynak)}</span>${k.durum === "bekliyor" && or ? `<span class="etiket ${or}">${oa}</span>` : ""}${k.durum === "bekliyor" && son ? `<span class="etiket ${son[1]}">${e(son[0])}</span>` : ""}<span class="soluk kb-zaman">${tarih(k.olusturma)}</span></div>
@@ -526,6 +535,12 @@ async function kbSayfa(alt) {
   const ic = $("#icerik");
   ic.querySelectorAll(".gs-sekme .cip").forEach(b => b.onclick = () => { kbGorunum = b.dataset.g; git("karar", kbGorunum); });
   ic.querySelectorAll("[data-kay]").forEach(b => b.onclick = () => { kbKaynak = b.dataset.kay; kbSayfa(); });
+  ic.querySelectorAll(".kb-kart[data-cs]").forEach(k => { const b = k.querySelector(".cs-kaydet");
+    b.onclick = async () => { const cevap = k.querySelector(".cs-cevap").value.trim();
+      if (cevap.length < 2) return bildir("Önce cevabı yaz.");
+      b.disabled = true; const { error } = await sb.rpc("d_cs_cevapla", { p_id: +k.dataset.cs, p_cevap: cevap }); b.disabled = false;
+      if (error) return bildir(error.message === "degistirilemez" ? "Bu soru müşteriye zaten iletilmiş." : "Kaydedilemedi: " + error.message);
+      k.classList.add("gidiyor"); toast("Cevap kaydedildi", "10 dakika içinde müşteriye iletilir."); rozetler(); setTimeout(() => kbSayfa(), 260); }; });
   ic.querySelectorAll(".kb-kart[data-id]").forEach(k => {
     let secilen = null; const alt_ = k.querySelector(".kb-alt");
     k.querySelectorAll(".kb-secim .secim").forEach(b => b.onclick = () => {
