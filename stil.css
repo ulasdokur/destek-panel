@@ -989,3 +989,21 @@ body.gs-kilit{overflow:hidden}
   .gs-analiz .gs-izgara{padding:8px}
   #icerik svg{max-width:100%}
 }
+
+/* 1 Ara 2026: Benden bekleyenler */
+.s-cip.kotu{color:hsl(var(--hata));border-color:hsl(var(--hata)/.4)}.s-cip.kotu>i{background:hsl(var(--hata))}
+.kb-serit{margin:0 0 12px}
+.kb-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:12px;align-items:start}.kb-izgara>.kart{margin:0}.kb-izgara>.bos{grid-column:1/-1}
+.kb-kart{padding:14px 16px}
+.kb-ust{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}.kb-zaman{margin-left:auto;font-size:12px}
+.kb-baslik{display:block;font-size:15px;font-weight:600;line-height:1.4}
+.kb-kim{display:block;font-size:13px;color:hsl(var(--metin-2));margin-top:2px}
+.kb-ozet{font-size:13.5px;line-height:1.55;margin:8px 0 0;white-space:pre-line}
+.kb-oneri{font-size:13px;line-height:1.5;margin:8px 0 0;padding:8px 10px;border-radius:10px;background:hsl(var(--yuzey-2));color:hsl(var(--metin))}
+.kb-secim{margin:12px 0 0}.kb-secim .secim{flex:1 1 auto;justify-content:center;min-width:96px}
+.kb-alt textarea{display:block;width:100%;box-sizing:border-box;margin-top:10px;font:inherit;font-size:14px;min-height:56px}
+.kb-alt .kart-alt{margin-top:10px}
+.kb-sonuc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.kb-bitti .kb-baslik{font-size:14px}
+@media (max-width:767px){.kb-izgara{grid-template-columns:1fr}.kb-secim .secim{height:44px}.kb-alt .birincil{flex:1}}
+#sekmeler button[data-s="karar"]>span{white-space:nowrap}
