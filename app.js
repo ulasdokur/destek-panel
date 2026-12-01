@@ -504,7 +504,7 @@ async function kbSayfa(alt) {
     return `<span class="s-cip ${s}" title="${e(n.mesaj || "")}"><i></i>${e(KB_NABIZ[n.bilesen] || n.bilesen)} · ${dustu ? "düştü (" + once(dk) + ")" : n.durum === "ok" ? once(dk) + " önce" : e(n.mesaj || n.durum)}</span>`; }).join("");
   const kart = k => {
     const [oa, or] = KB_ONC[k.oncelik] || [k.oncelik, ""], sec = Array.isArray(k.secenekler) ? k.secenekler : [];
-    const son = k.son_tarih ? kbSonYazi(k.son_tarih) : null, etk = kod => (sec.find(x => x.kod === kod) || {}).etiket || kod;
+    const son = k.son_tarih ? kbSonYazi(k.son_tarih) : null, etk = kod => kod === "serbest" ? "Serbest yanıt (Telegram)" : (sec.find(x => x.kod === kod) || {}).etiket || kod;
     const ust = `<div class="kb-ust"><span class="etiket">${e(KB_KAYNAK[k.kaynak] || k.kaynak)}</span>${k.durum === "bekliyor" && or ? `<span class="etiket ${or}">${oa}</span>` : ""}${k.durum === "bekliyor" && son ? `<span class="etiket ${son[1]}">${e(son[0])}</span>` : ""}<span class="soluk kb-zaman">${tarih(k.olusturma)}</span></div>
       <b class="kb-baslik">${e(k.baslik)}</b>${k.kim ? `<span class="kb-kim">${e(k.kim)}</span>` : ""}
       ${k.ozet ? `<p class="kb-ozet">${e(k.ozet)}</p>` : ""}
